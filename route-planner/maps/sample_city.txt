@@ -1,0 +1,41 @@
+# A small town: a 30 km/h old center, a 50 km/h ring road and a 90 km/h bypass.
+# Coordinates in meters.
+#
+#   0 ---- 1 ---- 2 ---- 3
+#   |      |      |      |
+#   4 ---- 5 ---- 6 ---- 7
+#   |      |      |      |
+#   8 ---- 9 ---- 10 --- 11
+#    \__________________/   bypass 8 -> 11 (one-way)
+
+node 0 0 0
+node 1 500 0
+node 2 1000 0
+node 3 1500 0
+node 4 0 500
+node 5 500 500
+node 6 1000 500
+node 7 1500 500
+node 8 0 1000
+node 9 500 1000
+node 10 1000 1000
+node 11 1500 1000
+
+road 0 1 50
+road 1 2 50
+road 2 3 50
+road 0 4 50
+road 3 7 50
+road 4 8 50
+road 7 11 50
+road 1 5 30
+road 2 6 30
+road 4 5 30
+road 5 6 30
+road 6 7 30
+road 5 9 30
+road 6 10 30
+road 8 9 50
+road 9 10 50
+road 10 11 50
+oneway 8 11 90   # bypass, eastbound only
