@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-and-test:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: GCC Release
+            cxx: g++
+            build_type: Release
+            options: ""
+          - name: Clang Release
+            cxx: clang++
+            build_type: Release
+            options: ""
+          - name: ASan + UBSan
+            cxx: g++
+            build_type: Debug
+            options: -DCPP_PROJECTS_SANITIZE=ON
+          - name: ThreadSanitizer
+            cxx: clang++
+            build_type: Debug
+            options: -DCPP_PROJECTS_TSAN=ON
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # Sanitizer runtimes fail with the runner's high-entropy ASLR setting.
+      - name: Lower ASLR entropy for sanitizers
+        if: matrix.options != ''
+        run: sudo sysctl vm.mmap_rnd_bits=28
+
+      - name: Configure
+        env:
+          CXX: ${{ matrix.cxx }}
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} ${{ matrix.options }}
+
+      - name: Build
+        run: cmake --build build -j
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure -j 2
